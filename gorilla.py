@@ -136,7 +136,7 @@ class Settings(object):
         """
         self.allow_hit = False
         self.store_hit = True
-        self._update(**kwargs)
+        self.__dict__.update(kwargs)
 
     def __repr__(self):
         values = ', '.join([
