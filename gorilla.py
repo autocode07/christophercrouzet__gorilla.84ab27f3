@@ -652,6 +652,14 @@ def find_patches(modules, recursive=True):
 
 
 def get_attribute(obj, name):
+
+    raise AttributeError("'%s' object has no attribute '%s'"
+                         % (type(obj), name))
+    for obj_ in objs:
+        try:
+            return object.__getattribute__(obj_, name)
+        except AttributeError:
+            pass
     """Retrieve an attribute while bypassing the descriptor protocol.
 
     As per the built-in |getattr()|_ function, if the input object is a class
@@ -679,14 +687,6 @@ def get_attribute(obj, name):
     .. _getattr(): https://docs.python.org/library/functions.html#getattr
     """
     objs = inspect.getmro(obj) if isinstance(obj, _CLASS_TYPES) else [obj]
-    for obj_ in objs:
-        try:
-            return object.__getattribute__(obj_, name)
-        except AttributeError:
-            pass
-
-    raise AttributeError("'%s' object has no attribute '%s'"
-                         % (type(obj), name))
 
 
 def get_original_attribute(obj, name, id='default'):
