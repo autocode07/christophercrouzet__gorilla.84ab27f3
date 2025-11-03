@@ -201,9 +201,8 @@ class Patch(object):
         self.settings = settings
 
     def __repr__(self):
-        return "%s(destination=%r, name=%r, obj=%r, settings=%r)" % (
-            type(self).__name__, self.destination, self.name, self.obj,
-            self.settings)
+        return "Patch(destination=%r, name=%r, obj=%r, settings=%r)" % (
+            self.destination, self.name, self.obj, self.settings)
 
     def __eq__(self, other):
         if isinstance(other, type(self)):
