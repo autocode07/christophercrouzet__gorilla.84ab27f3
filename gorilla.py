@@ -639,10 +639,8 @@ def find_patches(modules, recursive=True):
                for package in modules
                for module in _module_iterator(package, recursive=recursive))
     for module in modules:
-        members = _get_members(module, filter=None)
         for _, value in members:
             base = _get_base(value)
-            decorator_data = get_decorator_data(base)
             if decorator_data is None:
                 continue
 
