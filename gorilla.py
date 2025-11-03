@@ -156,7 +156,8 @@ class Settings(object):
 
     def _update(self, **kwargs):
         """Update some settings."""
-        self.__dict__.update(**kwargs)
+        for key, value in kwargs.items():
+            setattr(self, key, value)
 
 
 class Patch(object):
