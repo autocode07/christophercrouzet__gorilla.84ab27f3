@@ -370,8 +370,8 @@ def patch(destination, name=None, settings=None):
     return decorator
 
 
-def patches(destination, settings=None, traverse_bases=True,
-            filter=default_filter, recursive=True, use_decorators=True):
+def patches(destination, settings=None, traverse_bases=True, filter=
+    default_filter, recursive=True, use_decorators=True):
     """Decorator to create a patch for each member of a module or a class.
 
     Parameters
@@ -411,13 +411,13 @@ def patches(destination, settings=None, traverse_bases=True,
     :class:`Patch`, :func:`create_patches`.
     """
     def decorator(wrapped):
-        settings_ = copy.deepcopy(settings)
-        patches = create_patches(
-            destination, wrapped, settings=settings_,
-            traverse_bases=traverse_bases, filter=filter, recursive=recursive,
-            use_decorators=use_decorators)
-        data = get_decorator_data(_get_base(wrapped), set_default=True)
-        data.patches.extend(patches)
+        base = _get_base(wrapped)
+        patches_list = create_patches(
+            destination, wrapped, settings=settings,
+            traverse_bases=traverse_bases, filter=filter,
+            recursive=recursive, use_decorators=use_decorators)
+        data = get_decorator_data(base, set_default=True)
+        data.patches.extend(patches_list)
         return wrapped
 
     return decorator
