@@ -200,11 +200,6 @@ class Patch(object):
         self.obj = obj
         self.settings = settings
 
-    def __repr__(self):
-        return "%s(destination=%r, name=%r, obj=%r, settings=%r)" % (
-            type(self).__name__, self.destination, self.name, self.obj,
-            self.settings)
-
     def __eq__(self, other):
         if isinstance(other, type(self)):
             return self.__dict__ == other.__dict__
