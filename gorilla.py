@@ -841,11 +841,11 @@ def _module_iterator(root, recursive=True):
                     module = _load_module(finder, module_name)
 
                 if is_package:
+                    yield module
+                else:
                     if recursive:
                         stack.append(module)
                         yield module
-                else:
-                    yield module
 
 
 def _true(*args, **kwargs):
