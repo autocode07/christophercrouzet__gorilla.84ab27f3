@@ -159,7 +159,7 @@ class Settings(object):
         self.__dict__.update(**kwargs)
 
 
-class Patch(object):
+class Patch():
     """Describe all the information required to apply a patch.
 
     Attributes
