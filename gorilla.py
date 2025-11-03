@@ -181,6 +181,30 @@ class Patch(object):
     retrieving attributes invalid for patching, such as bound methods.
     """
 
+    def _update(self, **kwargs):
+        """Update some attributes.
+
+        If a 'settings' attribute is passed as a dict, then it updates the
+        content of the settings, if any, instead of completely overwriting it.
+        """
+        for key, value in _iteritems(kwargs):
+            if key == 'settings':
+                if isinstance(value, dict):
+                    if self.settings is None:
+                        self.settings = Settings(**value)
+                    else:
+                        self.settings._update(**value)
+                else:
+                    self.settings = copy.deepcopy(value)
+            else:
+                setattr(self, key, value)
+
+    def __eq__(self, other):
+        if isinstance(other, type(self)):
+            return self.__dict__ == other.__dict__
+
+        return NotImplemented
+
     def __init__(self, destination, name, obj, settings=None):
         """Constructor.
 
@@ -205,33 +229,9 @@ class Patch(object):
             type(self).__name__, self.destination, self.name, self.obj,
             self.settings)
 
-    def __eq__(self, other):
-        if isinstance(other, type(self)):
-            return self.__dict__ == other.__dict__
-
-        return NotImplemented
-
     def __ne__(self, other):
         is_equal = self.__eq__(other)
         return is_equal if is_equal is NotImplemented else not is_equal
-
-    def _update(self, **kwargs):
-        """Update some attributes.
-
-        If a 'settings' attribute is passed as a dict, then it updates the
-        content of the settings, if any, instead of completely overwriting it.
-        """
-        for key, value in _iteritems(kwargs):
-            if key == 'settings':
-                if isinstance(value, dict):
-                    if self.settings is None:
-                        self.settings = Settings(**value)
-                    else:
-                        self.settings._update(**value)
-                else:
-                    self.settings = copy.deepcopy(value)
-            else:
-                setattr(self, key, value)
 
 
 def apply(patch, id='default'):
