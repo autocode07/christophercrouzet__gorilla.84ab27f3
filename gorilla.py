@@ -822,30 +822,24 @@ def _get_members(obj, traverse_bases=True, filter=default_filter,
 
 def _module_iterator(root, recursive=True):
     """Iterate over modules."""
+    # Always yield the root module itself
     yield root
-
-    stack = collections.deque((root,))
-    while stack:
-        package = stack.popleft()
-        # The '__path__' attribute of a package might return a list of paths if
-        # the package is referenced as a namespace.
-        paths = getattr(package, '__path__', [])
-        for path in paths:
-            modules = pkgutil.iter_modules([path])
-            for finder, name, is_package in modules:
-                module_name = '%s.%s' % (package.__name__, name)
-                module = sys.modules.get(module_name, None)
-                if module is None:
-                    # Import the module through the finder to support package
-                    # namespaces.
-                    module = _load_module(finder, module_name)
-
-                if is_package:
-                    if recursive:
-                        stack.append(module)
+    
+    # If recursive and root is a package, iterate through submodules
+    if recursive and hasattr(root, '__path__'):
+        try:
+            for finder, name, ispkg in pkgutil.iter_modules(root.__path__, root.__name__ + '.'):
+                try:
+                    submodule = _load_module(finder, name)
+                    # Recursively iterate through the submodule
+                    for module in _module_iterator(submodule, recursive=True):
                         yield module
-                else:
-                    yield module
+                except (ImportError, AttributeError):
+                    # Skip modules that can't be loaded
+                    continue
+        except (AttributeError, TypeError):
+            # Skip if __path__ is not iterable or other issues
+            pass
 
 
 def _true(*args, **kwargs):
