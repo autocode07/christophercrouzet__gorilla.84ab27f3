@@ -317,15 +317,6 @@ def revert(patch):
         return
 
     original_ids = _ORIGINAL_IDS % (patch.name,)
-    try:
-        ids = getattr(patch.destination, original_ids)
-        if not ids:
-            raise AttributeError
-    except AttributeError:
-        raise RuntimeError(
-                "Cannot revert the attribute named '%s' since the setting "
-                "'store_hit' was not set to True when applying the patch."
-                % (patch.destination.__name__,))
 
     original_item = _ORIGINAL_ITEM % (patch.name, len(ids) - 1)
     attr = getattr(patch.destination, original_item)
